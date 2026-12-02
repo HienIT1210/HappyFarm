@@ -1,0 +1,304 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'photoURL', 'farmName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'farmName', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.photoURL is string && data.photoURL.size() <= 512
+        && data.farmName is string && data.farmName.size() >= 1 && data.farmName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid == userId && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorldCalendar(wc) {
+      return wc is map
+        && wc.keys().hasAll(['season', 'day', 'totalDays', 'minuteOfDay', 'weather', 'tomorrowWeather', 'lastTickAt'])
+        && wc.keys().hasOnly(['season', 'day', 'totalDays', 'minuteOfDay', 'weather', 'tomorrowWeather', 'lastTickAt'])
+        && wc.season is string && wc.season in ['spring', 'summer', 'autumn', 'winter']
+        && wc.day is int && wc.day >= 1 && wc.day <= 14
+        && wc.totalDays is int && wc.totalDays >= 1
+        && wc.minuteOfDay is number && wc.minuteOfDay >= 0 && wc.minuteOfDay <= 1440
+        && wc.weather is string && wc.weather in ['sunny', 'breeze', 'rainy', 'snowy', 'meteor_night']
+        && wc.tomorrowWeather is string && wc.tomorrowWeather in ['sunny', 'breeze', 'rainy', 'snowy', 'meteor_night']
+        && wc.lastTickAt is number && wc.lastTickAt >= 0;
+    }
+
+    function isValidNpcRelationsMap(m) {
+      return m is map
+        && m.keys().hasAll(['barnaby', 'iris', 'lyra', 'finn', 'willow', 'bo_chef', 'kael_miner'])
+        && m.keys().hasOnly(['barnaby', 'iris', 'lyra', 'finn', 'willow', 'bo_chef', 'kael_miner'])
+        && m.barnaby is map && m.barnaby.points is int && m.barnaby.points >= 0 && m.barnaby.points <= 1000
+        && m.iris is map && m.lyra is map && m.finn is map && m.willow is map && m.bo_chef is map && m.kael_miner is map;
+    }
+
+    function isValidNpcStoriesMap(m) {
+      return m is map
+        && m.keys().hasAll(['barnaby', 'iris', 'lyra', 'finn', 'willow', 'bo_chef', 'kael_miner'])
+        && m.keys().hasOnly(['barnaby', 'iris', 'lyra', 'finn', 'willow', 'bo_chef', 'kael_miner'])
+        && m.barnaby is map && m.iris is map && m.lyra is map && m.finn is map && m.willow is map && m.bo_chef is map && m.kael_miner is map;
+    }
+
+    function isValidFarmSaveScalars(data, userId) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid == userId && data.ownerUid == request.auth.uid
+        && data.farmName is string && data.farmName.size() >= 1 && data.farmName.size() <= 80
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.xp is number && data.xp >= 0
+        && data.coins is number && data.coins >= 0
+        && data.stamina is int && data.stamina >= 0 && data.stamina <= 300
+        && data.maxStamina is int && data.maxStamina >= 50 && data.maxStamina <= 300
+        && data.deepestMineFloor is int && data.deepestMineFloor >= 1 && data.deepestMineFloor <= 99
+        && data.currentZone is string && data.currentZone in ['farm', 'market_plaza', 'quarry', 'mine_cavern']
+        && data.offlineCapTier is int && data.offlineCapTier >= 0 && data.offlineCapTier <= 3
+        && data.lastLoginAt is number && data.lastLoginAt >= 0
+        && data.lastServerSyncAt is number && data.lastServerSyncAt >= 0
+        && data.lastIdleClaimAt is number && data.lastIdleClaimAt >= 0
+        && data.totalEggsHatched is int && data.totalEggsHatched >= 0
+        && data.totalCropsHarvested is int && data.totalCropsHarvested >= 0
+        && data.totalEventsCompleted is int && data.totalEventsCompleted >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFarmSaveMaps(data) {
+      return data.resources is map && data.resources.keys().hasAll(['sunDrops', 'petTreats', 'evolutionEssence', 'fertilizer']) && data.resources.keys().hasOnly(['sunDrops', 'petTreats', 'evolutionEssence', 'fertilizer'])
+        && data.seeds is map && data.seeds.size() <= 10
+        && data.harvestedCrops is map && data.harvestedCrops.size() <= 10
+        && data.animalGoods is map && data.animalGoods.size() <= 10
+        && data.eggs is map && data.eggs.size() <= 10
+        && data.fishInventory is map && data.fishInventory.size() <= 30
+        && data.materials is map && data.materials.size() <= 20
+        && data.cookedDishes is map && data.cookedDishes.size() <= 10
+        && data.craftedDecor is map && data.craftedDecor.size() <= 20
+        && data.dailyMarketBonus is map && data.dailyMarketBonus.keys().hasAll(['daySeed', 'featuredCropId', 'featuredFishId', 'bonusPct']) && data.dailyMarketBonus.keys().hasOnly(['daySeed', 'featuredCropId', 'featuredFishId', 'bonusPct'])
+        && isValidWorldCalendar(data.worldCalendar)
+        && isValidNpcRelationsMap(data.npcRelations)
+        && isValidNpcStoriesMap(data.npcStories);
+    }
+
+    function isValidFarmSaveLists(data) {
+      return data.placedStructures is list && data.placedStructures.size() <= 80 && (data.placedStructures.size() == 0 || data.placedStructures[0] is map)
+        && data.quarryNodes is list && data.quarryNodes.size() <= 20 && (data.quarryNodes.size() == 0 || data.quarryNodes[0] is map)
+        && data.smeltJobs is list && data.smeltJobs.size() <= 6 && (data.smeltJobs.size() == 0 || data.smeltJobs[0] is map)
+        && data.unlockedRecipes is list && data.unlockedRecipes.size() <= 40 && (data.unlockedRecipes.size() == 0 || data.unlockedRecipes[0] is string)
+        && data.relics is list && data.relics.size() <= 12 && (data.relics.size() == 0 || data.relics[0] is string)
+        && data.plots is list && data.plots.size() <= 16 && (data.plots.size() == 0 || data.plots[0] is map)
+        && data.pens is list && data.pens.size() <= 10 && (data.pens.size() == 0 || data.pens[0] is map)
+        && data.incubators is list && data.incubators.size() <= 8 && (data.incubators.size() == 0 || data.incubators[0] is map)
+        && data.pets is list && data.pets.size() <= 80 && (data.pets.size() == 0 || data.pets[0] is map)
+        && data.equippedPetUids is list && data.equippedPetUids.size() <= 3 && (data.equippedPetUids.size() == 0 || data.equippedPetUids[0] is string)
+        && data.discoveredSpeciesIds is list && data.discoveredSpeciesIds.size() <= 30 && (data.discoveredSpeciesIds.size() == 0 || data.discoveredSpeciesIds[0] is string)
+        && data.quests is list && data.quests.size() <= 20 && (data.quests.size() == 0 || data.quests[0] is map)
+        && data.events is list && data.events.size() <= 15 && (data.events.size() == 0 || data.events[0] is map)
+        && data.claimHistory is list && data.claimHistory.size() <= 25 && (data.claimHistory.size() == 0 || data.claimHistory[0] is map)
+        && data.hatchHistory is list && data.hatchHistory.size() <= 30 && (data.hatchHistory.size() == 0 || data.hatchHistory[0] is map)
+        && data.processedActionIds is list && data.processedActionIds.size() <= 40 && (data.processedActionIds.size() == 0 || data.processedActionIds[0] is string);
+    }
+
+    function isValidFarmSave(data, userId) {
+      return data.keys().size() == 47
+        && data.keys().hasOnly([
+          'ownerUid', 'farmName', 'level', 'xp', 'coins', 'offlineCapTier',
+          'lastLoginAt', 'lastServerSyncAt', 'lastIdleClaimAt',
+          'totalEggsHatched', 'totalCropsHarvested', 'totalEventsCompleted',
+          'resources', 'seeds', 'harvestedCrops', 'animalGoods', 'eggs',
+          'plots', 'pens', 'incubators', 'pets',
+          'equippedPetUids', 'discoveredSpeciesIds', 'quests', 'events',
+          'claimHistory', 'hatchHistory', 'processedActionIds',
+          'worldCalendar', 'npcRelations',
+          'stamina', 'maxStamina', 'deepestMineFloor',
+          'fishInventory', 'materials', 'craftedDecor', 'placedStructures',
+          'currentZone', 'cookedDishes', 'quarryNodes', 'smeltJobs',
+          'unlockedRecipes', 'relics', 'dailyMarketBonus', 'npcStories',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidFarmSaveScalars(data, userId)
+        && isValidFarmSaveMaps(data)
+        && isValidFarmSaveLists(data);
+    }
+
+    function isValidPublicFarmSnapshot(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid', 'ownerName', 'farmName', 'level', 'season', 'weather',
+          'minuteOfDay', 'placedStructures', 'plotsPreview', 'waterHelpsReceived', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'ownerName', 'farmName', 'level', 'season', 'weather',
+          'minuteOfDay', 'placedStructures', 'plotsPreview', 'waterHelpsReceived', 'updatedAt'
+        ])
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 && data.ownerUid == userId
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80
+        && data.farmName is string && data.farmName.size() >= 1 && data.farmName.size() <= 80
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.season is string && data.season.size() >= 1 && data.season.size() <= 16
+        && data.season in ['spring', 'summer', 'autumn', 'winter']
+        && data.weather is string && data.weather.size() >= 1 && data.weather.size() <= 24
+        && data.weather in ['sunny', 'breeze', 'rainy', 'snowy', 'meteor_night']
+        && data.minuteOfDay is number && data.minuteOfDay >= 0 && data.minuteOfDay <= 1440
+        && data.placedStructures is list && data.placedStructures.size() <= 80 && (data.placedStructures.size() == 0 || data.placedStructures[0] is map)
+        && data.plotsPreview is list && data.plotsPreview.size() <= 16 && (data.plotsPreview.size() == 0 || data.plotsPreview[0] is map)
+        && data.waterHelpsReceived is int && data.waterHelpsReceived >= 0
+        && data.updatedAt is timestamp;
+    }
+
+    // User safe profile (no PII)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'farmName', 'updatedAt']);
+      allow delete: if false;
+
+      // Owner-only PII subcollection (email)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && docId == 'info' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(docId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow delete: if false;
+      }
+
+      // Owner-only Happy Farm persistent save
+      match /farm/{farmDocId} {
+        allow get: if isValidId(userId)
+          && isValidId(farmDocId)
+          && farmDocId == 'save'
+          && isOwner(userId)
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(farmDocId)
+          && farmDocId == 'save'
+          && isOwner(userId)
+          && isValidFarmSave(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow update: if isValidId(userId)
+          && isValidId(farmDocId)
+          && farmDocId == 'save'
+          && isOwner(userId)
+          && isValidFarmSave(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'farmName', 'level', 'xp', 'coins', 'offlineCapTier',
+            'lastLoginAt', 'lastServerSyncAt', 'lastIdleClaimAt',
+            'totalEggsHatched', 'totalCropsHarvested', 'totalEventsCompleted',
+            'resources', 'seeds', 'harvestedCrops', 'animalGoods', 'eggs',
+            'plots', 'pens', 'incubators', 'pets',
+            'equippedPetUids', 'discoveredSpeciesIds', 'quests', 'events',
+            'claimHistory', 'hatchHistory', 'processedActionIds',
+            'worldCalendar', 'npcRelations',
+            'stamina', 'maxStamina', 'deepestMineFloor',
+            'fishInventory', 'materials', 'craftedDecor', 'placedStructures',
+            'currentZone', 'cookedDishes', 'quarryNodes', 'smeltJobs',
+            'unlockedRecipes', 'relics', 'dailyMarketBonus', 'npcStories',
+            'updatedAt'
+          ])
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+        allow delete: if false;
+      }
+    }
+
+    // Public-safe neighbor farm snapshots for Friend Visiting & Co-op Watering
+    match /publicFarms/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && existing().level >= 1;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicFarmSnapshot(incoming(), userId)
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId));
+      allow update: if isValidId(userId)
+        && isValidPublicFarmSnapshot(incoming(), userId)
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'ownerName', 'farmName', 'level', 'season', 'weather',
+              'minuteOfDay', 'placedStructures', 'plotsPreview',
+              'waterHelpsReceived', 'updatedAt'
+            ])
+          ) || (
+            isVerifiedUser()
+            && incoming().waterHelpsReceived == existing().waterHelpsReceived + 1
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'plotsPreview', 'waterHelpsReceived', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Safe farmer profile linked to Google Auth UID without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "farmName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "farmName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only PII document containing verified Google email.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "FarmSave": {
+      "title": "FarmSave",
+      "description": "Persistent Happy Farm state stored with native Maps and bounded Lists.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "farmName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "level": {
+          "type": "integer"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "coins": {
+          "type": "number"
+        },
+        "offlineCapTier": {
+          "type": "integer"
+        },
+        "lastLoginAt": {
+          "type": "number"
+        },
+        "lastServerSyncAt": {
+          "type": "number"
+        },
+        "lastIdleClaimAt": {
+          "type": "number"
+        },
+        "totalEggsHatched": {
+          "type": "integer"
+        },
+        "totalCropsHarvested": {
+          "type": "integer"
+        },
+        "totalEventsCompleted": {
+          "type": "integer"
+        },
+        "resources": {
+          "type": "object"
+        },
+        "seeds": {
+          "type": "object"
+        },
+        "harvestedCrops": {
+          "type": "object"
+        },
+        "animalGoods": {
+          "type": "object"
+        },
+        "eggs": {
+          "type": "object"
+        },
+        "plots": {
+          "type": "array"
+        },
+        "pens": {
+          "type": "array"
+        },
+        "incubators": {
+          "type": "array"
+        },
+        "pets": {
+          "type": "array"
+        },
+        "equippedPetUids": {
+          "type": "array"
+        },
+        "discoveredSpeciesIds": {
+          "type": "array"
+        },
+        "quests": {
+          "type": "array"
+        },
+        "events": {
+          "type": "array"
+        },
+        "claimHistory": {
+          "type": "array"
+        },
+        "hatchHistory": {
+          "type": "array"
+        },
+        "processedActionIds": {
+          "type": "array"
+        },
+        "worldCalendar": {
+          "type": "object"
+        },
+        "npcRelations": {
+          "type": "object"
+        },
+        "stamina": {
+          "type": "integer"
+        },
+        "maxStamina": {
+          "type": "integer"
+        },
+        "deepestMineFloor": {
+          "type": "integer"
+        },
+        "fishInventory": {
+          "type": "object"
+        },
+        "materials": {
+          "type": "object"
+        },
+        "craftedDecor": {
+          "type": "object"
+        },
+        "placedStructures": {
+          "type": "array"
+        },
+        "currentZone": {
+          "type": "string"
+        },
+        "cookedDishes": {
+          "type": "object"
+        },
+        "quarryNodes": {
+          "type": "array"
+        },
+        "smeltJobs": {
+          "type": "array"
+        },
+        "unlockedRecipes": {
+          "type": "array"
+        },
+        "relics": {
+          "type": "array"
+        },
+        "dailyMarketBonus": {
+          "type": "object"
+        },
+        "npcStories": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "farmName",
+        "level",
+        "xp",
+        "coins",
+        "offlineCapTier",
+        "lastLoginAt",
+        "lastServerSyncAt",
+        "lastIdleClaimAt",
+        "totalEggsHatched",
+        "totalCropsHarvested",
+        "totalEventsCompleted",
+        "resources",
+        "seeds",
+        "harvestedCrops",
+        "animalGoods",
+        "eggs",
+        "plots",
+        "pens",
+        "incubators",
+        "pets",
+        "equippedPetUids",
+        "discoveredSpeciesIds",
+        "quests",
+        "events",
+        "claimHistory",
+        "hatchHistory",
+        "processedActionIds",
+        "worldCalendar",
+        "npcRelations",
+        "stamina",
+        "maxStamina",
+        "deepestMineFloor",
+        "fishInventory",
+        "materials",
+        "craftedDecor",
+        "placedStructures",
+        "currentZone",
+        "cookedDishes",
+        "quarryNodes",
+        "smeltJobs",
+        "unlockedRecipes",
+        "relics",
+        "dailyMarketBonus",
+        "npcStories",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicFarmSnapshot": {
+      "title": "PublicFarmSnapshot",
+      "description": "Public-safe farm layout snapshot allowing friends to visit farms and water crops without exposing PII.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "farmName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "level": {
+          "type": "integer"
+        },
+        "season": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "weather": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "minuteOfDay": {
+          "type": "number"
+        },
+        "placedStructures": {
+          "type": "array"
+        },
+        "plotsPreview": {
+          "type": "array"
+        },
+        "waterHelpsReceived": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ownerName",
+        "farmName",
+        "level",
+        "season",
+        "weather",
+        "minuteOfDay",
+        "placedStructures",
+        "plotsPreview",
+        "waterHelpsReceived",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Farmer public-safe profile metadata keyed by Google Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateInfo"
+      },
+      "description": "Owner-only PII record storing verified Google email address."
+    },
+    "/users/{userId}/farm/{farmDocId}": {
+      "schema": {
+        "$ref": "#/entities/FarmSave"
+      },
+      "description": "Owner-only Happy Farm save document ('save') linked to parent user profile."
+    },
+    "/publicFarms/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicFarmSnapshot"
+      },
+      "description": "Public-safe farm layout snapshot allowing signed-in neighbors to visit and co-op water."
+    }
+  }
+}

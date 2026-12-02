@@ -1,0 +1,8 @@
+{
+  "name": "Happy Farm",
+  "description": "Cozy pastel farming adventure with server-validated idle rewards, Mystery Egg Garden & Incubator, Pet Collection & Evolution, and live Random Events.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
